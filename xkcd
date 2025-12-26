@@ -1,0 +1,45 @@
+from parsel import Selector
+import os
+import time
+import requests
+
+def lastned_xkcd():
+    url ="https://www.xkcd.com"
+    arkiv_link = "https://xkcd.com/archive/"
+    mappe = "xkcd_serie"
+
+    if not os.path.exists(mappe):
+        os.makedirs(mappe)
+
+    response = requests.get(arkiv_link)
+    selector = Selector(text=response.text)
+
+    xkcd_link = selector.xpath('//*[@id="middleContainer"]//a/@href').getall()
+
+    for link in xkcd_link:
+        tegneserie_link = f"{url}{link}"
+        tegneserie_id = link.strip("/")
+
+        try:
+            res = requests.get(tegneserie_link)
+            sel = Selector(text=res.text)
+
+            img_src = sel.css("#comic img::attr(src)").get()
+
+            if img_src.startswith("//"):
+                img_src = "https:" + img_src
+
+            ext = img_src.split(".")[-1]
+            fil_plassering = os.path.join(mappe, f"{tegneserie_id.zfill(4)}.{ext}")
+
+            img_data = requests.get(img_src).content
+            with open(fil_plassering, "wb") as handler:
+                handler.write(img_data)
+
+                time.sleep(1)
+
+        except Exception as e:
+            print(f"Feil ved nedlastning av {tegneserie_link}: {e}")
+
+if __name__ == "__main__":
+    lastned_xkcd()    
