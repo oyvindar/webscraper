@@ -1,0 +1,30 @@
+import pandas as pd
+
+data = pd.read_csv("bmi.csv")
+
+def calculatorbmi(weight, height):
+    if weight <= 0 or height <= 0:
+        return None, "Ugyldig data"
+    
+    height_m = height / 100
+    bmi = weight / (height_m ** 2)
+
+    if bmi < 18.5:
+        index = "Underweight"
+    elif bmi < 25.0:
+        index = "Normal Weight"
+    elif bmi < 30.0:
+        index = "Overweight"
+    elif bmi < 35.0:
+        index = "Obese: Class 1"
+    elif bmi < 40.0:
+        index = "Obese: Class 2"
+    else:
+        index = "Obese: Class 3"
+    
+    return round(bmi, 1), index
+
+data[["BMI_verdi", "BMI_kategori"]] = data.apply(
+    lambda row: pd.Series(calculatorbmi(row["Weight"], row["Height"])),
+    axis=1
+)
